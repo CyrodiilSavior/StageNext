@@ -23,23 +23,23 @@ String SystemMonitor::captureState(InputData data) {
 String SystemMonitor::systemStateToJson(const SystemState& state) {
     StaticJsonDocument<200> doc;
 
-    doc["inputData"]["UpshiftRequested"] = !state.inputData.UpshiftRequested;
-    doc["inputData"]["DownshiftRequested"] = !state.inputData.DownshiftRequested;
+    // doc["inputData"]["UpshiftRequested"] = !state.inputData.UpshiftRequested;
+    // doc["inputData"]["DownshiftRequested"] = !state.inputData.DownshiftRequested;
     doc["inputData"]["VSSHz"] = state.inputData.vssHz;
-    doc["inputData"]["LockupMode"] = state.inputData.LockupMode;
+    // doc["inputData"]["LockupMode"] = state.inputData.LockupMode;
     doc["inputData"]["ThrottlePercent"] = state.inputData.ThrottlePercent;
-    doc["inputData"]["OilTemp"] = state.inputData.OilTemp;
+    // doc["inputData"]["OilTemp"] = state.inputData.OilTemp;
 
-    doc["pinState"]["SOL_S1"] = digitalRead(SOL_S1);
-    doc["pinState"]["SOL_S2"] = digitalRead(SOL_S2);
-    doc["pinState"]["SOL_S3"] = digitalRead(SOL_S3);
-    doc["pinState"]["SOL_S4"] = digitalRead(SOL_S4);
-    doc["pinState"]["SOL_SR"] = digitalRead(SOL_SR);
+    // doc["pinState"]["SOL_S1"] = digitalRead(SOL_S1);
+    // doc["pinState"]["SOL_S2"] = digitalRead(SOL_S2);
+    // doc["pinState"]["SOL_S3"] = digitalRead(SOL_S3);
+    // doc["pinState"]["SOL_S4"] = digitalRead(SOL_S4);
+    // doc["pinState"]["SOL_SR"] = digitalRead(SOL_SR);
 
     doc["CurrentGear"] = state.CurrentGear;
-    doc["SL1Pressure"] = state.sl1Pressure;
-    doc["SL2Pressure"] = state.sl2Pressure;
-    doc["SLTPressure"] = state.sltPressure;
+    // doc["SL1Pressure"] = state.sl1Pressure;
+    // doc["SL2Pressure"] = state.sl2Pressure;
+    // doc["SLTPressure"] = state.sltPressure;
     doc["LockupState"] = state.lockupMode;
 
     String output;

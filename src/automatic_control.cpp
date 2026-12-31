@@ -14,8 +14,6 @@ int automatic_control::getThrottleBand(int tps) {
   }
   if (band < 0) band = 0;
   if (band >= this->NumBands) band = this->NumBands - 1;
-        Serial.println(band);
-
   return band;
 }
 
@@ -60,6 +58,7 @@ void automatic_control::applyAuto(InputData in) {
   int g = gearControl->getCurrentGear();
   int band = getThrottleBand(in.ThrottlePercent);
   int hz = in.vssHz;
+  // Serial.println(hz);
   // bounds guard
   if (g < 1) g = 1; 
   if (g > 6) g = 6;
