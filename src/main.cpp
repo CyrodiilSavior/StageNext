@@ -6,6 +6,8 @@
 #include "input_reader.h"
 #include "input_data.h"
 #include "pressure_control.h"
+#include <RunningMedian.h>
+#include <math.h>
 
 /*
   Project STAGE4 - 6 Speed Prototype V1 (Manually Controlled Only)
@@ -25,6 +27,12 @@ volatile unsigned long pulseCount = 0;
 unsigned long lastMillis = 0;
 const unsigned long sampleInterval = 100; // ms (0.1s)
 float vssReading = 0.0;
+constexpr uint8_t VSS_WINDOW_SIZE = 9;
+const unsigned long VSS_ZERO_HOLD_MS = 1000;
+RunningMedian vssMedian(VSS_WINDOW_SIZE);
+unsigned long lastPulseMillis = 0;
+float lastSampleHz = 0.0f;
+bool hasLastSample = false;
 
 // For serial output 
 const unsigned long interval = 1000;  // Interval for serial output in milliseconds
@@ -34,18 +42,50 @@ void vssISR() {
   pulseCount++;
 }
 
-float readVSS() {
-  // Take SpeedSensor sample
+void readVSS() {
   unsigned long now = millis();
-  if (now - lastMillis >= sampleInterval) {
-    noInterrupts();
-    unsigned long count = pulseCount;
-    pulseCount = 0;
-    interrupts();
+  if (now - lastMillis < sampleInterval) {
+    return;
+  }
+  lastMillis = now;
 
-    // Frequency in Hz = pulses / (sampleInterval in seconds)
-    vssReading = (count * 1000.0) / sampleInterval;
-    lastMillis = now;
+  noInterrupts();
+  unsigned long count = pulseCount;
+  pulseCount = 0;
+  interrupts();
+
+  if (count > 0) {
+    lastPulseMillis = now;
+  }
+
+  float sampleHz = (count * 1000.0f) / sampleInterval;
+  if (count > 0 && hasLastSample && fabsf(sampleHz - lastSampleHz) > 50.0f) {
+    return;
+  }
+  bool zeroTimeout = (count == 0) && ((now - lastPulseMillis) > VSS_ZERO_HOLD_MS);
+
+  if (zeroTimeout) {
+    // No pulses for a while: treat VSS as stopped.
+    vssMedian.clear();
+    vssMedian.add(0.0f);
+    vssReading = 0.0f;
+    hasLastSample = false;
+    lastSampleHz = 0.0f;
+    return;
+  }
+
+  if (count > 0) {
+    vssMedian.add(sampleHz);
+    lastSampleHz = sampleHz;
+    hasLastSample = true;
+  } else if (vssMedian.getCount() == 0) {
+    vssMedian.add(0.0f);
+  }
+
+  if (vssMedian.getCount() > 0) {
+    vssReading = vssMedian.getMedian();
+  } else {
+    vssReading = sampleHz;
   }
 }
 
@@ -53,8 +93,6 @@ void setup() {
   pinMode(13, OUTPUT);
   Serial.begin(9600);
   Serial.println("Begin - AISIN a760 Controller - Firmware version 0.1");
-  pinMode(BUTTON_LOCKUP, INPUT);
-
   pinMode(SOL_S1, OUTPUT);
   pinMode(SOL_S2, OUTPUT);
   pinMode(SOL_S3, OUTPUT);
@@ -95,6 +133,6 @@ void loop() {
   unsigned long currentMillis = millis();
   if (currentMillis - previousMillis >= interval) {
       previousMillis = currentMillis;
-      // Serial.println(sysMonitor->captureState(inputData));
+      Serial.println(sysMonitor->captureState(inputData));
   }
 }

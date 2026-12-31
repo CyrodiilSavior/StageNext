@@ -12,11 +12,7 @@ void PressureControl::setPressureSolenoids(InputData input) {
   this->sl1Pressure = this->calculateSL1Pressure(input.ThrottlePercent);
   this->sl2Pressure = this->calculateSL2Pressure(input.ThrottlePercent);
 
-  if (input.ThrottlePercent >= 5) {
-    this->sltPressure = this->calculateSLTPressure(input.ThrottlePercent, 55, 100);
-  } else {
-    this->sltPressure = this->calculateSLTPressure(input.ThrottlePercent, 40, 35);
-  }
+  this->sltPressure = this->calculateSLTPressure(input.ThrottlePercent, 68, 100);
 
   analogWrite(SOL_PWM_SL1, this->sl1Pressure);
   analogWrite(SOL_PWM_SL2, this->sl2Pressure);
